@@ -30,3 +30,6 @@ build/
 .env
 .env.local
 
+# API Configuration (contains sensitive keys)
+js/config.js
+

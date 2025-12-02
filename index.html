@@ -436,6 +436,8 @@
         </div>
     </main>
 
+    <!-- API Configuration (must load before Firebase and Maps) -->
+    <script src="js/config.js"></script>
     <!-- Firebase SDK -->
     <script type="module">
         (async () => {
@@ -445,15 +447,14 @@
                 const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
                 const { getStorage } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js');
 
-                const firebaseConfig = {
-                    apiKey: "AIzaSyCAVVm6K9UkifeYZjT5IKbFgChoQgB1knA",
-                    authDomain: "kitabeapp-eadd6.firebaseapp.com",
-                    projectId: "kitabeapp-eadd6",
-                    storageBucket: "kitabeapp-eadd6.firebasestorage.app",
-                    messagingSenderId: "306650499924",
-                    appId: "1:306650499924:web:a5b7b56bfd2fe727e816c1",
-                    measurementId: "G-Z66M6K92J4"
-                };
+                // Get config from config.js (loaded above)
+                if (!window.API_CONFIG || !window.API_CONFIG.firebase) {
+                    console.error('API_CONFIG not found. Please ensure js/config.js exists.');
+                    window.firebaseReady = false;
+                    return;
+                }
+
+                const firebaseConfig = window.API_CONFIG.firebase;
 
                 const app = initializeApp(firebaseConfig);
                 window.firebaseAuth = getAuth(app);
@@ -504,8 +505,26 @@
             };
         }
     </script>
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB8VhWV9aQZ9PPDaYm8Ltat8M5QTEQKW_U&libraries=places&loading=async&callback=initGoogleMaps" 
-            onerror="console.error('Google Maps API failed to load'); window.googleMapsError = true;"></script>
+    <script>
+        // Load Google Maps API with key from config
+        (function() {
+            if (!window.API_CONFIG || !window.API_CONFIG.googleMaps || !window.API_CONFIG.googleMaps.apiKey) {
+                console.error('Google Maps API key not found in config.js');
+                window.googleMapsError = true;
+                return;
+            }
+            const mapsKey = window.API_CONFIG.googleMaps.apiKey;
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${mapsKey}&libraries=places&loading=async&callback=initGoogleMaps`;
+            script.async = true;
+            script.defer = true;
+            script.onerror = function() {
+                console.error('Google Maps API failed to load');
+                window.googleMapsError = true;
+            };
+            document.head.appendChild(script);
+        })();
+    </script>
     
     <!-- Footer -->
     <footer style="background: var(--bg-surface); border-top: 2px solid var(--color-divider); padding: 30px 20px; margin-top: 40px; text-align: center;">
